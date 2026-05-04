@@ -1,0 +1,35 @@
+BISON CRM ZONE - APP STRUTTURATA COME IL FILE EXCEL
+
+Questa versione replica la struttura del file:
+CRM_clienti_zone_2026-04-20_aggiornato_con_note.xlsx
+
+Sezioni presenti:
+1_Lista_clienti
+2_Offerte_vs_Ordini
+3_Offerte_priorita
+4_Da_risvegliare
+5_Clienti_morti
+
+USO RAPIDO SU PC
+1. Estrai lo ZIP.
+2. Apri index.html con Chrome o Edge.
+3. Vai su Import.
+4. Carica il file CRM già strutturato oppure i tre export Business Central.
+5. Consulta le sezioni.
+6. Usa Export Excel per ricreare il file CRM.
+
+INSTALLAZIONE COME APP
+Per installarla come icona su desktop/cellulare:
+1. Carica tutta la cartella su Vercel, Netlify o hosting HTTPS.
+2. Apri il link da Chrome/Edge/Safari.
+3. Premi Installa app / Aggiungi alla schermata Home.
+
+SINCRONIZZAZIONE PC-CELLULARE
+Questa versione salva i dati nel browser.
+Per portarli sul cellulare:
+- sul PC premi Backup dati
+- sul cellulare apri l'app e importa il backup JSON
+
+AGGIORNAMENTO V2
+Nuova schermata: Sintesi Paesi 2026, con ordinato e offerto 2026 per codice Paese di spedizione.
+Se il campo Ship-to Country/Region Code non è presente, viene usato il campo Paese cliente.

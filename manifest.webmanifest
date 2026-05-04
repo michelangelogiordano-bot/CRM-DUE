@@ -1,0 +1,17 @@
+{
+  "name": "Bison CRM Zone",
+  "short_name": "Bison CRM",
+  "description": "CRM strutturato come il file CRM clienti zone",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#f6f7fb",
+  "theme_color": "#7A1F2B",
+  "icons": [
+    {
+      "src": "icons/icon.svg",
+      "sizes": "512x512",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

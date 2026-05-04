@@ -1,0 +1,279 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bison CRM Zone</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#7A1F2B">
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<style>
+:root{--brand:#7A1F2B;--brand2:#a83246;--bg:#f6f7fb;--card:#fff;--line:#e2e6ef;--text:#171923;--muted:#687386;--good:#157347;--warn:#b7791f;--bad:#b42318}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif}
+header{background:linear-gradient(135deg,var(--brand),var(--brand2));color:white;padding:18px 16px;position:sticky;top:0;z-index:20;box-shadow:0 8px 24px rgba(0,0,0,.16)}
+.header{max-width:1280px;margin:auto;display:flex;justify-content:space-between;gap:14px;align-items:center}
+.logo{display:flex;gap:12px;align-items:center}.mark{width:46px;height:46px;border-radius:13px;background:white;color:var(--brand);display:grid;place-items:center;font-weight:900}
+h1{font-size:22px;margin:0}.sub{font-size:13px;opacity:.9;margin-top:3px}
+main{max-width:1280px;margin:auto;padding:16px}
+.tabs{display:flex;gap:8px;overflow:auto;margin-bottom:14px}.tab{white-space:nowrap;border:1px solid var(--line);background:white;color:var(--text);padding:10px 13px;border-radius:999px;font-weight:800;cursor:pointer}.tab.active{background:var(--brand);color:white;border-color:var(--brand)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;box-shadow:0 8px 28px rgba(20,20,40,.08);padding:16px;margin-bottom:14px}
+.grid{display:grid;grid-template-columns:repeat(12,1fr);gap:14px}.span3{grid-column:span 3}.span4{grid-column:span 4}.span6{grid-column:span 6}.span12{grid-column:span 12}
+@media(max-width:900px){.span3,.span4,.span6{grid-column:span 12}.header{flex-direction:column;align-items:flex-start}.actions{width:100%}.actions button{width:100%}}
+h2{font-size:18px;margin:0 0 12px}h3{font-size:13px;color:var(--muted);margin:0 0 5px}.kpi{font-size:28px;font-weight:900}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.right{margin-left:auto}.muted{color:var(--muted);font-size:13px}.hidden{display:none!important}
+button{border:0;background:var(--brand);color:white;font-weight:800;border-radius:12px;padding:10px 13px;cursor:pointer}button.secondary{background:#edf0f7;color:var(--text)}button.danger{background:var(--bad)}
+input,select,textarea{width:100%;border:1px solid var(--line);border-radius:12px;padding:10px;font:inherit;background:white}label{display:block;font-size:13px;font-weight:800;margin:0 0 6px;color:#30384a}
+.tablewrap{overflow:auto;max-height:640px;border:1px solid var(--line);border-radius:14px;background:white}table{border-collapse:collapse;width:100%;font-size:12.5px}th,td{border-bottom:1px solid var(--line);padding:8px;text-align:left;vertical-align:top}th{position:sticky;top:0;background:#f7f8fc;z-index:5;color:#30384a}
+.pill{display:inline-flex;border-radius:999px;padding:4px 8px;font-size:12px;font-weight:800}.good{background:#e7f5ee;color:var(--good)}.warn{background:#fff5d6;color:var(--warn)}.bad{background:#ffe9e6;color:var(--bad)}.neutral{background:#edf0f7;color:#3d4657}
+.notice{background:#fff;border-left:5px solid var(--brand);border-radius:12px;padding:12px;margin:8px 0 14px}
+.footer{text-align:center;color:var(--muted);font-size:12px;padding:24px}
+</style>
+</head>
+<body>
+<header>
+  <div class="header">
+    <div class="logo"><div class="mark">CRM</div><div><h1>Bison CRM Zone</h1><div class="sub">Strutturato come “CRM clienti zone”: 5 sezioni, stesse colonne, export Excel</div></div></div>
+    <div class="actions row"><button id="installBtn" class="secondary hidden">Installa app</button><button onclick="backup()">Backup dati</button><button onclick="exportWorkbook()">Export Excel</button></div>
+  </div>
+</header>
+<main>
+  <div class="tabs">
+    <button class="tab active" onclick="show('dashboard',this)">Dashboard</button>
+    <button class="tab" onclick="show('import',this)">Import</button>
+    <button class="tab" onclick="show('lista',this)">1_Lista_clienti</button>
+    <button class="tab" onclick="show('confronto',this)">2_Offerte_vs_Ordini</button>
+    <button class="tab" onclick="show('paesi2026',this)">Sintesi Paesi 2026</button>
+    <button class="tab" onclick="show('priorita',this)">3_Offerte_priorita</button>
+    <button class="tab" onclick="show('risvegliare',this)">4_Da_risvegliare</button>
+    <button class="tab" onclick="show('morti',this)">5_Clienti_morti</button>
+    <button class="tab" onclick="show('note',this)">Note</button>
+  </div>
+
+  <section id="dashboard" class="page">
+    <div class="grid">
+      <div class="card span3"><h3>Totale clienti</h3><div class="kpi" id="kpiTot">0</div></div>
+      <div class="card span3"><h3>Clienti ES</h3><div class="kpi" id="kpiES">0</div></div>
+      <div class="card span3"><h3>Attivi</h3><div class="kpi" id="kpiAttivi">0</div></div>
+      <div class="card span3"><h3>Da risvegliare</h3><div class="kpi" id="kpiRisv">0</div></div>
+      <div class="card span4"><h3>Morti</h3><div class="kpi" id="kpiMorti">0</div></div>
+      <div class="card span4"><h3>Valore offerte totale</h3><div class="kpi" id="kpiOffEuro">0 €</div></div>
+      <div class="card span4"><h3>Valore ordini totale</h3><div class="kpi" id="kpiOrdEuro">0 €</div></div>
+      <div class="card span12">
+        <div class="row"><h2>Clienti prioritari</h2><input style="max-width:320px" id="globalSearch" oninput="renderAll()" placeholder="Cerca cliente / paese / codice"></div>
+        <div class="tablewrap"><table id="dashTable"></table></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="import" class="page hidden">
+    <div class="card">
+      <h2>Import dati</h2>
+      <div class="notice">
+        Puoi lavorare in due modi: <b>A)</b> importare direttamente il file CRM strutturato come quello che mi hai caricato; <b>B)</b> importare gli export Business Central Clienti, Offerte vendita e Ordini vendita.
+      </div>
+      <div class="grid">
+        <div class="span6">
+          <label>A) Importa CRM già strutturato</label>
+          <input id="fileCRM" type="file" accept=".xlsx,.xls">
+          <button onclick="importCRM()">Importa CRM strutturato</button>
+        </div>
+        <div class="span6">
+          <label>Importa backup JSON</label>
+          <input id="fileBackup" type="file" accept=".json" onchange="importBackup(event)">
+        </div>
+        <div class="span4"><label>B) Clienti.xlsx</label><input id="fileClienti" type="file" accept=".xlsx,.xls,.csv"></div>
+        <div class="span4"><label>Offerte vendita.xlsx</label><input id="fileOfferte" type="file" accept=".xlsx,.xls,.csv"></div>
+        <div class="span4"><label>Ordini vendita.xlsx</label><input id="fileOrdini" type="file" accept=".xlsx,.xls,.csv"></div>
+        <div class="span12 row"><button onclick="importBC()">Genera CRM da export Business Central</button><button class="danger" onclick="resetAll()">Cancella dati locali</button></div>
+      </div>
+      <p class="muted" id="status">Nessun import eseguito.</p>
+    </div>
+  </section>
+
+  <section id="lista" class="page hidden"><div class="card"><div class="row"><h2>CRM Clienti - Lista generale</h2><select style="max-width:180px" id="filterStatoLista" onchange="renderLista()"><option>Tutti</option><option>Attivo</option><option>Da risvegliare</option><option>Morto</option></select></div><div class="tablewrap"><table id="listaTable"></table></div></div></section>
+  <section id="confronto" class="page hidden"><div class="card"><h2>Comparazione offerte e ordini per cliente e per anno</h2><div class="tablewrap"><table id="confrontoTable"></table></div></div></section>
+
+  <section id="paesi2026" class="page hidden">
+    <div class="card">
+      <div class="row">
+        <h2>Sintesi 2026 per codice Paese di spedizione</h2>
+        <input style="max-width:260px" id="searchPaesi2026" oninput="renderPaesi2026()" placeholder="Cerca codice paese...">
+      </div>
+      <p class="muted">
+        La tabella sintetizza l'anno 2026 per codice Paese di spedizione. Se negli export Business Central non è presente il campo Ship-to Country/Region Code, l'app usa il campo Paese cliente.
+      </p>
+      <div class="tablewrap"><table id="paesi2026Table"></table></div>
+    </div>
+  </section>
+
+  <section id="priorita" class="page hidden"><div class="card"><div class="row"><h2>Offerte da presidiare per anzianità</h2><select style="max-width:180px" id="filterPrio" onchange="renderPriorita()"><option>Tutte</option><option>Alta</option><option>Media</option><option>Monitorare</option><option>Bassa</option></select></div><div class="tablewrap"><table id="prioritaTable"></table></div></div></section>
+  <section id="risvegliare" class="page hidden"><div class="card"><h2>Clienti da risvegliare</h2><div class="tablewrap"><table id="risvegliareTable"></table></div></div></section>
+  <section id="morti" class="page hidden"><div class="card"><h2>Clienti morti</h2><div class="tablewrap"><table id="mortiTable"></table></div></div></section>
+
+  <section id="note" class="page hidden">
+    <div class="card">
+      <h2>Remark storico / Note commerciali</h2>
+      <div class="row">
+        <div style="flex:1;min-width:260px"><label>Cliente</label><select id="noteCliente" onchange="loadNote()"></select></div>
+        <div style="width:180px"><label>Stato manuale</label><select id="noteStato"><option></option><option>Attivo</option><option>Da risvegliare</option><option>Morto</option></select></div>
+      </div>
+      <br><label>Remark storico</label><textarea id="noteRemark" rows="4"></textarea>
+      <br><br><label>Azione successiva</label><textarea id="noteAzione" rows="3"></textarea>
+      <br><br><label>Prossimo follow-up</label><input id="noteFollow" type="date">
+      <br><br><button onclick="saveNote()">Salva nota</button>
+    </div>
+  </section>
+
+  <div class="footer">Dati salvati localmente nel browser. Per sincronizzare PC/cellulare usa Backup dati → Importa backup.</div>
+</main>
+
+<script>
+const STORE="bison_crm_zone_excel_v1";
+let db={lista:[],confronto:[],priorita:[],risvegliare:[],morti:[],paesi2026:[],notes:{},updatedAt:null};
+
+const cols={
+lista:["Codice cliente","Cliente","Paese","Regione Spagna","Città","Tipo cliente","Telefono","E-mail","N. offerte abbinate","N. ordini abbinati","Ultima offerta","Ultimo ordine","Stato CRM","Remark storico"],
+confronto:["Codice cliente","Cliente","Paese","Regione Spagna","Città","Offerte 2023 #","Offerte 2023 €","Ordini 2023 #","Ordini 2023 €","Offerte 2024 #","Offerte 2024 €","Ordini 2024 #","Ordini 2024 €","Offerte 2025 #","Offerte 2025 €","Ordini 2025 #","Ordini 2025 €","Offerte 2026 #","Offerte 2026 €","Ordini 2026 #","Ordini 2026 €","Offerte totali #","Offerte totali €","Ordini totali #","Ordini totali €","Ultima offerta","Ultimo ordine","Stato CRM"],
+priorita:["Priorità","Nr. offerta","Codice cliente","Cliente","Paese","Regione Spagna","Città","Data offerta","Età (giorni)","Importo","Area","Colonna1","Colonna2"],
+risvegliare:["Codice cliente","Cliente","Paese","Regione Spagna","Città","Tipo cliente","Offerte #","Offerte €","Ordini #","Ordini €","Ultima offerta","Ultimo ordine","Ultimo movimento"],
+morti:["Codice cliente","Cliente","Paese","Regione Spagna","Città","Tipo cliente","Offerte #","Offerte €","Ordini #","Ordini €","Ultima offerta","Ultimo ordine","Ultimo movimento"],
+paesi2026:["Codice Paese spedizione","Offerte 2026 #","Offerte 2026 €","Ordini 2026 #","Ordini 2026 €","Conversione 2026 %","Delta ordini-offerte €"]
+};
+
+function save(){localStorage.setItem(STORE,JSON.stringify(db));}
+function load(){try{const raw=localStorage.getItem(STORE);if(raw)db=JSON.parse(raw)}catch(e){}}
+function fmtMoney(n){return (Number(n)||0).toLocaleString("it-IT",{maximumFractionDigits:0})+" €";}
+function fmtDate(v){if(!v)return ""; if(typeof v==="number"){let d=XLSX.SSF.parse_date_code(v); if(d)return `${String(d.d).padStart(2,"0")}/${String(d.m).padStart(2,"0")}/${d.y}`;} if(v instanceof Date&&!isNaN(v))return v.toLocaleDateString("it-IT"); let d=new Date(v); return isNaN(d)?String(v):d.toLocaleDateString("it-IT");}
+function norm(x){return x==null?"":String(x).trim();}
+function num(x){if(typeof x==="number")return x; return Number(String(x||"0").replace(/\./g,"").replace(",",".").replace(/[^\d.-]/g,""))||0;}
+function serialDate(x){if(!x)return null; if(typeof x==="number")return x; let d=new Date(x); return isNaN(d)?null:(d - new Date(Date.UTC(1899,11,30)))/86400000;}
+function daysOld(x){let sd=serialDate(x); if(!sd)return null; let today=(new Date()-new Date(Date.UTC(1899,11,30)))/86400000; return Math.floor(today-sd);}
+function sheetRows(wsName, wb, headerRowZero){
+  let ws=wb.Sheets[wsName]; if(!ws)return [];
+  return XLSX.utils.sheet_to_json(ws,{range:headerRowZero,defval:"",raw:true});
+}
+function readWorkbookFile(file){
+  return new Promise((res,rej)=>{let r=new FileReader();r.onload=e=>{try{res(XLSX.read(e.target.result,{type:"array",cellDates:true}))}catch(err){rej(err)}};r.readAsArrayBuffer(file);});
+}
+function readTable(file){
+  return new Promise((res,rej)=>{if(!file){res([]);return;}let r=new FileReader();r.onload=e=>{try{let wb=XLSX.read(e.target.result,{type:file.name.toLowerCase().endsWith(".csv")?"string":"array",cellDates:true});res(XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{defval:"",raw:true}))}catch(err){rej(err)}};file.name.toLowerCase().endsWith(".csv")?r.readAsText(file):r.readAsArrayBuffer(file);});
+}
+async function importCRM(){
+  const f=document.getElementById("fileCRM").files[0]; if(!f){alert("Seleziona il file CRM.");return;}
+  let wb=await readWorkbookFile(f);
+  db.lista=normalizeRows(sheetRows("1_Lista_clienti",wb,7),cols.lista);
+  db.confronto=normalizeRows(sheetRows("2_Offerte_vs_Ordini",wb,3),cols.confronto);
+  db.priorita=normalizeRows(sheetRows("3_Offerte_priorita",wb,3),cols.priorita);
+  db.risvegliare=normalizeRows(sheetRows("4_Da_risvegliare",wb,3),cols.risvegliare);
+  db.morti=normalizeRows(sheetRows("5_Clienti_morti",wb,3),cols.morti);
+  db.paesi2026=buildPaesiFromConfronto();
+  db.updatedAt=new Date().toISOString(); save(); renderAll();
+  document.getElementById("status").textContent="CRM strutturato importato: "+new Date().toLocaleString("it-IT");
+}
+function normalizeRows(rows,colList){
+  return rows.filter(r=>Object.values(r).some(v=>norm(v)!=="")).map(r=>{let o={}; colList.forEach(c=>o[c]=r[c]??""); return o;});
+}
+function findVal(r,names){let ks=Object.keys(r);for(let n of names){let k=ks.find(x=>x.toLowerCase().includes(n.toLowerCase())); if(k)return r[k];}return "";}
+async function importBC(){
+  const cr=await readTable(document.getElementById("fileClienti").files[0]);
+  const of=await readTable(document.getElementById("fileOfferte").files[0]);
+  const or=await readTable(document.getElementById("fileOrdini").files[0]);
+  buildFromBC(cr,of,or); save(); renderAll();
+  document.getElementById("status").textContent="CRM generato da export Business Central: "+new Date().toLocaleString("it-IT");
+}
+function buildFromBC(clienti,offerte,ordini){
+  let map={}; let paese2026={};
+  function addPaese2026(paese,tipo,importo){paese=norm(paese)||"N/D"; if(!paese2026[paese])paese2026[paese]={"Codice Paese spedizione":paese,"Offerte 2026 #":0,"Offerte 2026 €":0,"Ordini 2026 #":0,"Ordini 2026 €":0,"Conversione 2026 %":0,"Delta ordini-offerte €":0}; let r=paese2026[paese]; if(tipo==="offerta"){r["Offerte 2026 #"]++; r["Offerte 2026 €"]+=importo;} if(tipo==="ordine"){r["Ordini 2026 #"]++; r["Ordini 2026 €"]+=importo;}}
+  function get(cod,nome){cod=norm(cod)||norm(nome); if(!cod)return null; if(!map[cod])map[cod]={"Codice cliente":cod,"Cliente":norm(nome)||cod,"Paese":"","Regione Spagna":"","Città":"","Tipo cliente":"","Telefono":"","E-mail":"","N. offerte abbinate":0,"N. ordini abbinati":0,"Ultima offerta":"","Ultimo ordine":"","Stato CRM":"","Remark storico":""}; return map[cod];}
+  clienti.forEach(r=>{let x=get(findVal(r,["Customer No","No.","No","Codice"]),findVal(r,["Display Name","Name","Nome","Cliente"])); if(!x)return; x["Paese"]=norm(findVal(r,["Country","Paese","Nazione"])); x["Città"]=norm(findVal(r,["City","Città"])); x["Telefono"]=norm(findVal(r,["Phone","Telefono"])); x["E-mail"]=norm(findVal(r,["Email","E-Mail","Mail"])); x["Tipo cliente"]=norm(findVal(r,["Tipo","Customer Posting Group","Customer Price Group"]));});
+  let byOff={}, byOrd={}, pr=[];
+  offerte.forEach(r=>{
+    let cod=findVal(r,["Sell-to Customer No","Customer No","Codice"]); let nome=findVal(r,["Sell-to Customer Name","Customer Name","Nome cliente","Cliente"]);
+    let x=get(cod,nome); if(!x)return; x["N. offerte abbinate"]++; let d=findVal(r,["Document Date","Posting Date","Order Date","Data"]); if(!x["Ultima offerta"]||serialDate(d)>serialDate(x["Ultima offerta"]))x["Ultima offerta"]=d;
+    let imp=num(findVal(r,["Amount Including","Amount","Importo","Totale"])); let y=yearOf(d); let ship=norm(findVal(r,["Ship-to Country/Region Code","Ship-to Country","Country/Region Code","Paese spedizione","Paese"]))||x["Paese"]; if(y===2026)addPaese2026(ship,"offerta",imp); let k=x["Codice cliente"]; byOff[k]=byOff[k]||{}; byOff[k][y]=byOff[k][y]||{n:0,e:0}; byOff[k][y].n++; byOff[k][y].e+=imp;
+    let age=daysOld(d), pri=age==null?"":age<15?"Alta":age<=30?"Media":age<=60?"Monitorare":"Bassa";
+    pr.push({"Priorità":pri,"Nr. offerta":norm(findVal(r,["No.","Document No","Numero","number"])),"Codice cliente":x["Codice cliente"],"Cliente":x["Cliente"],"Paese":x["Paese"],"Regione Spagna":x["Regione Spagna"],"Città":x["Città"],"Data offerta":d,"Età (giorni)":age??"","Importo":imp,"Area":norm(findVal(r,["Area","Salesperson","Zona"])),"Colonna1":"","Colonna2":""});
+  });
+  ordini.forEach(r=>{
+    let cod=findVal(r,["Sell-to Customer No","Customer No","Codice"]); let nome=findVal(r,["Sell-to Customer Name","Customer Name","Nome cliente","Cliente"]);
+    let x=get(cod,nome); if(!x)return; x["N. ordini abbinati"]++; let d=findVal(r,["Document Date","Posting Date","Order Date","Data"]); if(!x["Ultimo ordine"]||serialDate(d)>serialDate(x["Ultimo ordine"]))x["Ultimo ordine"]=d;
+    let imp=num(findVal(r,["Amount Including","Amount","Importo","Totale"])); let y=yearOf(d); let ship=norm(findVal(r,["Ship-to Country/Region Code","Ship-to Country","Country/Region Code","Paese spedizione","Paese"]))||x["Paese"]; if(y===2026)addPaese2026(ship,"ordine",imp); let k=x["Codice cliente"]; byOrd[k]=byOrd[k]||{}; byOrd[k][y]=byOrd[k][y]||{n:0,e:0}; byOrd[k][y].n++; byOrd[k][y].e+=imp;
+  });
+  db.lista=Object.values(map).map(r=>{r["Stato CRM"]=r["N. ordini abbinati"]>0?"Attivo":(r["N. offerte abbinate"]>0?"Da risvegliare":"Morto"); let n=db.notes[r["Codice cliente"]]||{}; r["Remark storico"]=n.remark||r["Remark storico"]; return r;});
+  db.confronto=db.lista.map(r=>makeConfronto(r,byOff,byOrd));
+  db.priorita=pr.sort((a,b)=>(b["Età (giorni)"]||0)-(a["Età (giorni)"]||0));
+  db.risvegliare=db.lista.filter(r=>r["Stato CRM"]==="Da risvegliare").map(r=>makeMov(r,byOff,byOrd));
+  db.morti=db.lista.filter(r=>r["Stato CRM"]==="Morto").map(r=>makeMov(r,byOff,byOrd));
+  db.paesi2026=Object.values(paese2026).map(r=>{r["Conversione 2026 %"]=r["Offerte 2026 €"]>0?(r["Ordini 2026 €"]/r["Offerte 2026 €"]*100):0; r["Delta ordini-offerte €"]=r["Ordini 2026 €"]-r["Offerte 2026 €"]; return r;}).sort((a,b)=>b["Offerte 2026 €"]-a["Offerte 2026 €"]);
+}
+function yearOf(d){let sd=serialDate(d); if(!sd)return ""; let date=new Date((sd-25569)*86400000); return date.getUTCFullYear();}
+function makeConfronto(r,bo,br){
+  let k=r["Codice cliente"], o={"Codice cliente":k,"Cliente":r["Cliente"],"Paese":r["Paese"],"Regione Spagna":r["Regione Spagna"],"Città":r["Città"]};
+  [2023,2024,2025,2026].forEach(y=>{o[`Offerte ${y} #`]=(bo[k]?.[y]?.n)||0;o[`Offerte ${y} €`]=(bo[k]?.[y]?.e)||0;o[`Ordini ${y} #`]=(br[k]?.[y]?.n)||0;o[`Ordini ${y} €`]=(br[k]?.[y]?.e)||0;});
+  o["Offerte totali #"]=[2023,2024,2025,2026].reduce((a,y)=>a+o[`Offerte ${y} #`],0); o["Offerte totali €"]=[2023,2024,2025,2026].reduce((a,y)=>a+o[`Offerte ${y} €`],0);
+  o["Ordini totali #"]=[2023,2024,2025,2026].reduce((a,y)=>a+o[`Ordini ${y} #`],0); o["Ordini totali €"]=[2023,2024,2025,2026].reduce((a,y)=>a+o[`Ordini ${y} €`],0);
+  o["Ultima offerta"]=r["Ultima offerta"]; o["Ultimo ordine"]=r["Ultimo ordine"]; o["Stato CRM"]=r["Stato CRM"]; return o;
+}
+function makeMov(r){return {"Codice cliente":r["Codice cliente"],"Cliente":r["Cliente"],"Paese":r["Paese"],"Regione Spagna":r["Regione Spagna"],"Città":r["Città"],"Tipo cliente":r["Tipo cliente"],"Offerte #":r["N. offerte abbinate"],"Offerte €":0,"Ordini #":r["N. ordini abbinati"],"Ordini €":0,"Ultima offerta":r["Ultima offerta"],"Ultimo ordine":r["Ultimo ordine"],"Ultimo movimento":r["Ultimo ordine"]||r["Ultima offerta"]};}
+
+function buildPaesiFromConfronto(){
+  let acc={};
+  (db.confronto||[]).forEach(r=>{
+    let p=norm(r["Paese"])||"N/D";
+    if(!acc[p])acc[p]={"Codice Paese spedizione":p,"Offerte 2026 #":0,"Offerte 2026 €":0,"Ordini 2026 #":0,"Ordini 2026 €":0,"Conversione 2026 %":0,"Delta ordini-offerte €":0};
+    acc[p]["Offerte 2026 #"]+=num(r["Offerte 2026 #"]);
+    acc[p]["Offerte 2026 €"]+=num(r["Offerte 2026 €"]);
+    acc[p]["Ordini 2026 #"]+=num(r["Ordini 2026 #"]);
+    acc[p]["Ordini 2026 €"]+=num(r["Ordini 2026 €"]);
+  });
+  return Object.values(acc).map(r=>{r["Conversione 2026 %"]=r["Offerte 2026 €"]>0?(r["Ordini 2026 €"]/r["Offerte 2026 €"]*100):0; r["Delta ordini-offerte €"]=r["Ordini 2026 €"]-r["Offerte 2026 €"]; return r;}).sort((a,b)=>b["Offerte 2026 €"]-a["Offerte 2026 €"]);
+}
+function renderPaesi2026(){
+  if((!db.paesi2026||!db.paesi2026.length) && db.confronto && db.confronto.length) db.paesi2026=buildPaesiFromConfronto();
+  let q=(document.getElementById("searchPaesi2026")?.value||"").toLowerCase();
+  let rows=db.paesi2026||[];
+  if(q) rows=rows.filter(r=>Object.values(r).join(" ").toLowerCase().includes(q));
+  renderTable("paesi2026Table",rows,cols.paesi2026);
+}
+
+function renderAll(){renderKPI(); renderLista(); renderConfronto(); renderPaesi2026(); renderPriorita(); renderMov("risvegliareTable",db.risvegliare,cols.risvegliare); renderMov("mortiTable",db.morti,cols.morti); renderNotes();}
+function searchFilter(rows){let q=(document.getElementById("globalSearch")?.value||"").toLowerCase(); if(!q)return rows; return rows.filter(r=>Object.values(r).join(" ").toLowerCase().includes(q));}
+function renderKPI(){
+  let l=db.lista||[]; document.getElementById("kpiTot").textContent=l.length; document.getElementById("kpiES").textContent=l.filter(r=>r["Paese"]==="ES").length; document.getElementById("kpiAttivi").textContent=l.filter(r=>r["Stato CRM"]==="Attivo").length; document.getElementById("kpiRisv").textContent=l.filter(r=>r["Stato CRM"]==="Da risvegliare").length; document.getElementById("kpiMorti").textContent=l.filter(r=>r["Stato CRM"]==="Morto").length;
+  let off=(db.confronto||[]).reduce((a,r)=>a+num(r["Offerte totali €"]),0), ord=(db.confronto||[]).reduce((a,r)=>a+num(r["Ordini totali €"]),0); document.getElementById("kpiOffEuro").textContent=fmtMoney(off); document.getElementById("kpiOrdEuro").textContent=fmtMoney(ord);
+  renderTable("dashTable",searchFilter(l).filter(r=>r["Stato CRM"]!=="Attivo").slice(0,80),cols.lista);
+}
+function pill(v){let cls="neutral"; if(v==="Attivo"||v==="Cliente attivo")cls="good"; if(v==="Da risvegliare"||v==="Media"||v==="Monitorare")cls="warn"; if(v==="Morto"||v==="Alta"||v==="Bassa")cls="bad"; return `<span class="pill ${cls}">${v??""}</span>`;}
+function formatCell(c,v){if(c.includes("%"))return (Number(v)||0).toLocaleString("it-IT",{maximumFractionDigits:1})+"%"; if(c.includes("€")||c==="Importo")return fmtMoney(v); if(c.toLowerCase().includes("data")||c.includes("Ultim"))return fmtDate(v); if(c==="Stato CRM"||c==="Priorità")return pill(v); return norm(v);}
+function renderTable(id,rows,columns){
+  let t=document.getElementById(id); rows=rows||[]; if(!rows.length){t.innerHTML="<tr><td>Nessun dato caricato</td></tr>";return;}
+  t.innerHTML="<thead><tr>"+columns.map(c=>`<th>${c}</th>`).join("")+"</tr></thead><tbody>"+rows.map(r=>"<tr>"+columns.map(c=>`<td>${formatCell(c,r[c])}</td>`).join("")+"</tr>").join("")+"</tbody>";
+}
+function renderLista(){let rows=searchFilter(db.lista||[]); let st=document.getElementById("filterStatoLista")?.value||"Tutti"; if(st!=="Tutti")rows=rows.filter(r=>r["Stato CRM"]===st); renderTable("listaTable",rows,cols.lista);}
+function renderConfronto(){renderTable("confrontoTable",searchFilter(db.confronto||[]),cols.confronto);}
+function renderPriorita(){let rows=searchFilter(db.priorita||[]); let f=document.getElementById("filterPrio")?.value||"Tutte"; if(f!=="Tutte")rows=rows.filter(r=>r["Priorità"]===f); renderTable("prioritaTable",rows,cols.priorita);}
+function renderMov(id,rows,columns){renderTable(id,searchFilter(rows||[]),columns);}
+function renderNotes(){let s=document.getElementById("noteCliente"); if(!s)return; s.innerHTML=(db.lista||[]).map(r=>`<option value="${r["Codice cliente"]}">${r["Cliente"]} - ${r["Codice cliente"]}</option>`).join(""); loadNote();}
+function loadNote(){let c=document.getElementById("noteCliente").value; let n=db.notes[c]||{}; document.getElementById("noteStato").value=n.stato||""; document.getElementById("noteRemark").value=n.remark||""; document.getElementById("noteAzione").value=n.azione||""; document.getElementById("noteFollow").value=n.follow||"";}
+function saveNote(){let c=document.getElementById("noteCliente").value; if(!c)return; db.notes[c]={stato:document.getElementById("noteStato").value,remark:document.getElementById("noteRemark").value,azione:document.getElementById("noteAzione").value,follow:document.getElementById("noteFollow").value}; let r=db.lista.find(x=>x["Codice cliente"]===c); if(r){r["Remark storico"]=db.notes[c].remark; if(db.notes[c].stato)r["Stato CRM"]=db.notes[c].stato;} save(); renderAll(); alert("Nota salvata.");}
+function show(id,btn){document.querySelectorAll(".page").forEach(p=>p.classList.add("hidden")); document.getElementById(id).classList.remove("hidden"); document.querySelectorAll(".tab").forEach(t=>t.classList.remove("active")); btn.classList.add("active"); renderAll();}
+function exportWorkbook(){
+  let wb=XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(db.lista,{header:cols.lista}),"1_Lista_clienti");
+  XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(db.confronto,{header:cols.confronto}),"2_Offerte_vs_Ordini");
+  XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(db.paesi2026||buildPaesiFromConfronto(),{header:cols.paesi2026}),"Sintesi_Paesi_2026");
+  XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(db.priorita,{header:cols.priorita}),"3_Offerte_priorita");
+  XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(db.risvegliare,{header:cols.risvegliare}),"4_Da_risvegliare");
+  XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(db.morti,{header:cols.morti}),"5_Clienti_morti");
+  XLSX.writeFile(wb,"CRM_clienti_zone_app_export.xlsx");
+}
+function backup(){download(new Blob([JSON.stringify(db,null,2)],{type:"application/json"}),"Bison_CRM_backup.json");}
+function importBackup(e){let f=e.target.files[0]; if(!f)return; let r=new FileReader(); r.onload=x=>{try{db=JSON.parse(x.target.result);save();renderAll();alert("Backup importato.");}catch(err){alert("Backup non valido.");}}; r.readAsText(f);}
+function download(blob,name){let a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download=name; a.click(); URL.revokeObjectURL(a.href);}
+function resetAll(){if(confirm("Cancellare tutti i dati salvati in questo dispositivo?")){localStorage.removeItem(STORE); db={lista:[],confronto:[],priorita:[],risvegliare:[],morti:[],paesi2026:[],notes:{},updatedAt:null}; renderAll();}}
+window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();let b=document.getElementById("installBtn");b.classList.remove("hidden");b.onclick=()=>{e.prompt();b.classList.add("hidden");};});
+if("serviceWorker" in navigator) navigator.serviceWorker.register("./service-worker.js");
+load(); renderAll();
+</script>
+</body>
+</html>
